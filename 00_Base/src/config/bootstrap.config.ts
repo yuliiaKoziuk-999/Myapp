@@ -14,7 +14,7 @@ export const bootstrapConfigSchema = z.object({
   database: z.object({
     host: z.string().default('localhost'),
     port: z.number().int().positive().default(5432),
-    database: z.string().default('citrine'),
+    database: z.string().default('citrine1'),
     dialect: z.string().default('postgres'),
     username: z.string().default('citrine'),
     password: z.string().default('citrine'),

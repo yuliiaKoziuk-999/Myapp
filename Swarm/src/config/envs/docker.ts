@@ -75,7 +75,7 @@ export function createDockerConfig(): SystemConfig {
       sequelize: {
         host: 'ocpp-db',
         port: 5432,
-        database: 'citrine',
+        database: 'citrine1',
         dialect: 'postgres',
         username: 'citrine',
         password: 'citrine',

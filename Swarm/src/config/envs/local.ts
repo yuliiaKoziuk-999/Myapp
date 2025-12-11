@@ -75,7 +75,7 @@ export function createLocalConfig(): SystemConfig {
       sequelize: {
         host: 'localhost',
         port: 5432,
-        database: 'citrine',
+        database: 'citrine1',
         dialect: 'postgres',
         username: 'citrine',
         password: 'citrine',

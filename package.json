@@ -1,6 +1,6 @@
 {
   "name": "@citrineos/workspace",
-  "version": "1.8.0",
+  "version": "1.7.0",
   "private": false,
   "scripts": {
     "install-all": "npm i --verbose",
@@ -15,19 +15,18 @@
     "clean-dist": "find . -type d -name dist -not -path '*/node_modules/*' -exec rm -rf {} +",
     "clean": "npm run clean-dist && npm run clean-tsbuildinfo",
     "start": "npm run start --prefix ./Server",
-    "start-docker": "npm run start-docker --prefix ./Server",
+    "start-docker": "cross-env APP_NAME=all APP_ENV=local npm --prefix ./Server start",
     "start-docker-cloud": "npm run start-docker-cloud --prefix ./Server",
     "lint": "eslint .",
     "lint-fix": "eslint . --fix",
-    "prettier": "prettier --write .",
+    "prettier": "npx prettier --write .",
     "fi": "npm run fresh && npm run install-all",
     "sync-db": "ts-node ./db.sync.ts",
-    "force-sync-db": "ts-node ./db.force-sync.ts",
     "start-everest": "npm run start-everest --prefix ./Server",
     "test": "jest --config jest.config.ts",
     "coverage": "jest --config jest.config.ts --coverage",
     "prepare": "husky",
-    "migrate": "npx sequelize-cli db:migrate && echo migration completed successfully"
+    "migrate": "cross-env APP_NAME=all APP_ENV=local npx sequelize-cli db:migrate && echo migration completed successfully"
   },
   "lint-staged": {
     "**/*.{js,ts,jsx,tsx,json,md}": "prettier --write"
