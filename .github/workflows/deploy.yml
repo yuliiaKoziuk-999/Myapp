@@ -1,0 +1,88 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH to EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+          port: 22
+          script: |
+            set -e
+
+            echo "===== DEPLOY STARTED ====="
+
+            # Paths
+            BASE_DIR=~/QuickPower/BE
+            SIMULATOR_DIR=$BASE_DIR/Server/everest
+            PM2_APP_NAME="QuickPower"
+
+            # Stop simulator (free resources)
+            echo "Stopping simulator..."
+            cd $SIMULATOR_DIR
+            docker compose down --timeout 15 || true
+
+            # Update repository
+            echo "Updating repository..."
+            cd $BASE_DIR
+            git fetch origin develop
+            git reset --hard origin/develop
+
+            # Load Node.js (via NVM)
+            echo "Loading Node.js..."
+            export NVM_DIR="$HOME/.nvm"
+            source "$NVM_DIR/nvm.sh"
+            nvm use 22.18.0
+            node -v
+            npm -v
+
+            # Write .env file
+            echo "Writing .env file..."
+            cat > .env <<'EOL'
+            APP_NAME=all
+            APP_ENV=develop
+
+            RABBITMQ_DEFAULT_USER=guest
+            RABBITMQ_DEFAULT_PASS=guest
+            AMQP_URL=amqp://guest:guest@localhost:5672
+
+            CITRINEOS_CONFIG_FILENAME=config.json
+            CITRINEOS_FILE_ACCESS_TYPE=local
+            CITRINEOS_FILE_ACCESS_LOCAL_DEFAULT_FILE_PATH=/data
+
+            DB_HOST=localhost
+            DB_PORT=5432
+            DB_NAME=citrine1
+            DB_USER=citrine
+            DB_PASSWORD=citrine
+            EOL
+
+            # Install dependencies
+            echo "Installing dependencies..."
+            npm run install-all
+
+            # Restart backend
+            echo "Restarting backend via PM2..."
+            pm2 restart "$PM2_APP_NAME" || pm2 start npm --name "$PM2_APP_NAME" -- start
+
+            echo "Waiting for backend to boot..."
+            sleep 30
+
+            # Restart simulator
+            echo "Starting simulator..."
+            cd $SIMULATOR_DIR
+            export EVEREST_IMAGE_TAG="0.0.23"
+            export EVEREST_TARGET_URL="ws://host.docker.internal:8081/cp001"
+            docker compose up -d
+
+            echo "===== DEPLOY FINISHED SUCCESSFULLY ====="
